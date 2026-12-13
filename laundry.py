@@ -86,3 +86,31 @@ def add_order(orders, name, phone, service, amount, express):
     orders.append(order)
 
     return f"Order {order_number} created for {name} – £{cost:.2f}"
+
+
+def update_status(orders, order_number):
+    """Move an order on to its next status (FR5).
+
+    Received -> Washing -> Ready -> Collected.
+    Gives back a message saying what happened.
+    """
+    # The order number might arrive as text, so turn it into a whole number
+    try:
+        order_number = int(order_number)
+    except ValueError:
+        return "Please enter an order number."
+
+    # Look through the list one order at a time until we find it
+    i = 0
+    while i < len(orders):
+        order = orders[i]
+        if order["order_number"] == order_number:
+            position = STATUSES.index(order["status"])
+            if order["status"] == "Collected":
+                return f"Order {order_number} has already been collected."
+            else:
+                order["status"] = STATUSES[position + 1]
+                return f"Order {order_number} is now {order['status']}."
+        i = i + 1
+
+    return "Order not found."
