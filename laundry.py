@@ -43,3 +43,46 @@ def calculate_cost(service, amount, express):
         cost = cost * EXPRESS_EXTRA
 
     return round(cost, 2), ""
+
+
+def add_order(orders, name, phone, service, amount, express):
+    """Check the customer's details and add a new order to the list (FR3).
+
+    orders is the list of all orders. The other values come from the form.
+    Gives back a message saying what happened.
+    """
+    # Tidy the name: remove spaces at the ends and use capital letters
+    name = name.strip().title()
+    if name == "":
+        return "Please enter the customer's name."
+
+    # Check every character of the phone number and count the digits
+    phone = phone.strip()
+    digit_count = 0
+    for character in phone:
+        if character.isdigit():
+            digit_count = digit_count + 1
+        elif character != " ":
+            return "Phone number must be 10–11 digits (numbers and spaces only)."
+    if digit_count < 10 or digit_count > 11:
+        return "Phone number must be 10–11 digits (numbers and spaces only)."
+
+    cost, error_message = calculate_cost(service, amount, express)
+    if error_message != "":
+        return error_message
+
+    # Orders are never deleted, so the next number is one more than the count
+    order_number = len(orders) + 1
+    order = {
+        "order_number": order_number,
+        "name": name,
+        "phone": phone,
+        "service": service,
+        "amount": float(amount),
+        "express": express,
+        "cost": cost,
+        "status": "Received",
+    }
+    orders.append(order)
+
+    return f"Order {order_number} created for {name} – £{cost:.2f}"
