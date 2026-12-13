@@ -53,11 +53,16 @@ if page == "New Order":
     else:
         st.error(error_message, icon="✖️")
 
-    name = st.text_input("Customer name")
-    phone = st.text_input("Phone number")
-    st.caption("Digits and spaces only, 10–11 digits")
+    # The customer's details go in a form that empties itself after each
+    # click, so clicking "Create order" twice can't save the same order twice
+    # (defect D01)
+    with st.form("customer_details", clear_on_submit=True, border=False):
+        name = st.text_input("Customer name")
+        phone = st.text_input("Phone number")
+        st.caption("Digits and spaces only, 10–11 digits")
+        create_clicked = st.form_submit_button("Create order")
 
-    if st.button("Create order"):
+    if create_clicked:
         message = add_order(orders, name, phone, service, amount, express)
         # add_order only starts its message with "Order" when it worked
         if message.startswith("Order"):
@@ -96,7 +101,11 @@ else:
     for order in orders:
         if filter_text.strip().lower() in order["name"].lower():
             if order["service"] == "Wash & Fold":
-                amount_text = f"{order['amount']} kg"
+                weight = order["amount"]
+                # Show 3.0 as "3 kg" but keep 2.5 as "2.5 kg" (defect D02)
+                if weight == int(weight):
+                    weight = int(weight)
+                amount_text = f"{weight} kg"
             else:
                 amount_text = str(int(order["amount"]))
             if order["express"]:
