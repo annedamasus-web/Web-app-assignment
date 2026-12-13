@@ -1,0 +1,4 @@
+# Tools for testing and checking the code (not needed to run the app)
+-r requirements.txt
+pytest==9.2.0
+ruff==0.17.6
