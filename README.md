@@ -4,6 +4,10 @@ A small web app for the counter of a laundry shop. Staff enter a customer's orde
 
 Built with **Python** and **Streamlit** for Software Development Assignment 2.
 
+**Live app:** https://laundry-service-annedamasus.streamlit.app/
+
+> The live app runs on Streamlit Community Cloud. Orders saved there are cleared whenever the app restarts or goes to sleep, so use it for trying the app, not for keeping real orders. If it shows "This app has gone to sleep", click **Yes, get this app back up** and wait a minute.
+
 ## What it does
 
 | | Feature |
