@@ -101,3 +101,26 @@ def test_unknown_order_number():
     # FR5 invalid input: there is no order 9
     orders = [{"order_number": 1, "status": "Received"}]
     assert update_status(orders, 9) == "Order not found."
+
+
+# ---- Added after code review 1 (card 2.4) ----
+
+
+def test_nan_is_rejected():
+    # Review point R1: "nan" is a number to Python but not a real weight
+    cost, error_message = calculate_cost("Wash & Fold", "nan", False)
+    assert cost == 0
+    assert error_message == "Wash & Fold must be between 0.5 and 20."
+
+
+def test_empty_amount_does_not_crash():
+    # Review point R2: an empty amount (None) gives a message, not a crash
+    assert calculate_cost("Ironing", None, False) == (0, "Please enter a number.")
+    assert update_status([], None) == "Please enter an order number."
+
+
+def test_half_an_item_is_rejected():
+    # Review point R3: you can't iron half a shirt
+    cost, error_message = calculate_cost("Ironing", 2.5, False)
+    assert cost == 0
+    assert error_message == "Number of items must be a whole number."

@@ -24,10 +24,10 @@ def calculate_cost(service, amount, express):
     items, and express is True or False.
     Gives back (cost, error_message). error_message is "" if the input is fine.
     """
-    # The amount might arrive as text, so turn it into a number first
+    # The amount might arrive as text (or be empty), so turn it into a number
     try:
         amount = float(amount)
-    except ValueError:
+    except (ValueError, TypeError):
         return 0, "Please enter a number."
 
     if service not in PRICES:
@@ -35,8 +35,13 @@ def calculate_cost(service, amount, express):
 
     # Unpack the tuple into two variables
     smallest, largest = LIMITS[service]
-    if amount < smallest or amount > largest:
+    # Written with "not" so that odd values like "nan" are rejected too
+    if not smallest <= amount <= largest:
         return 0, f"{service} must be between {smallest} and {largest}."
+
+    # Dry Cleaning and Ironing are counted in whole items, not halves
+    if service != "Wash & Fold" and amount != int(amount):
+        return 0, "Number of items must be a whole number."
 
     cost = PRICES[service] * amount
     if express:
@@ -57,15 +62,16 @@ def add_order(orders, name, phone, service, amount, express):
         return "Please enter the customer's name."
 
     # Check every character of the phone number and count the digits
+    phone_error = "Phone number must be 10–11 digits (numbers and spaces only)."
     phone = phone.strip()
     digit_count = 0
     for character in phone:
         if character.isdigit():
             digit_count = digit_count + 1
         elif character != " ":
-            return "Phone number must be 10–11 digits (numbers and spaces only)."
+            return phone_error
     if digit_count < 10 or digit_count > 11:
-        return "Phone number must be 10–11 digits (numbers and spaces only)."
+        return phone_error
 
     cost, error_message = calculate_cost(service, amount, express)
     if error_message != "":
@@ -94,10 +100,11 @@ def update_status(orders, order_number):
     Received -> Washing -> Ready -> Collected.
     Gives back a message saying what happened.
     """
-    # The order number might arrive as text, so turn it into a whole number
+    # The order number might arrive as text (or be empty), so turn it into
+    # a whole number
     try:
         order_number = int(order_number)
-    except ValueError:
+    except (ValueError, TypeError):
         return "Please enter an order number."
 
     # Look through the list one order at a time until we find it
@@ -105,10 +112,11 @@ def update_status(orders, order_number):
     while i < len(orders):
         order = orders[i]
         if order["order_number"] == order_number:
-            position = STATUSES.index(order["status"])
             if order["status"] == "Collected":
                 return f"Order {order_number} has already been collected."
             else:
+                # Find where the order is in the list of steps, then go one on
+                position = STATUSES.index(order["status"])
                 order["status"] = STATUSES[position + 1]
                 return f"Order {order_number} is now {order['status']}."
         i = i + 1
