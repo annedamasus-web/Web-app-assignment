@@ -112,16 +112,18 @@ else:
                 express_text = "Yes"
             else:
                 express_text = "No"
-            rows.append({
-                "Order No": order["order_number"],
-                "Customer": order["name"],
-                "Phone": order["phone"],
-                "Service": order["service"],
-                "Amount": amount_text,
-                "Express": express_text,
-                "Price": f"£{order['cost']:.2f}",
-                "Status": order["status"],
-            })
+            rows.append(
+                {
+                    "Order No": order["order_number"],
+                    "Customer": order["name"],
+                    "Phone": order["phone"],
+                    "Service": order["service"],
+                    "Amount": amount_text,
+                    "Express": express_text,
+                    "Price": f"£{order['cost']:.2f}",
+                    "Status": order["status"],
+                }
+            )
 
     with table_area:
         if len(orders) == 0:
